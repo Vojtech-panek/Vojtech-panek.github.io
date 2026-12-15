@@ -1,0 +1,25 @@
+---
+type NoteType = 'intuition' | 'definition' | 'math' | 'practice';
+
+interface Props {
+  type?: NoteType;
+  title?: string;
+}
+
+const { type = 'intuition', title } = Astro.props;
+const styles: Record<NoteType, { label: string; classes: string }> = {
+  intuition: { label: 'Intuition', classes: 'border-pastel-butter-fg bg-pastel-butter-bg/70' },
+  definition: { label: 'Definition', classes: 'border-pastel-blue-fg bg-pastel-blue-bg/70' },
+  math: { label: 'Math', classes: 'border-pastel-peach-fg bg-pastel-peach-bg/70' },
+  practice: { label: 'Practice', classes: 'border-pastel-mint-fg bg-pastel-mint-bg/70' },
+};
+---
+
+<aside class:list={['my-6 border-l-2 px-4 py-3', styles[type].classes]}>
+  <p class="mb-1 font-mono text-xs font-semibold uppercase tracking-wide text-ink">
+    {title ?? styles[type].label}
+  </p>
+  <div class="text-sm text-ink [&>*:last-child]:mb-0">
+    <slot />
+  </div>
+</aside>

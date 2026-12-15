@@ -1,0 +1,62 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<Layout title={`${project.data.title} — Vojta Panek`} description={project.data.summary}>
+  <article class="space-y-7">
+    <a href="/projects/" class="font-mono text-xs text-muted hover:text-ink">← All projects</a>
+
+    <header class="space-y-2">
+      <p class="font-mono text-xs text-muted">{project.data.year}</p>
+      <h1 class="text-3xl font-bold tracking-tight">{project.data.title}</h1>
+      <p class="text-muted">{project.data.summary}</p>
+    </header>
+
+    <div class="flex flex-wrap gap-2">
+      <a
+        href={project.data.repo}
+        target="_blank"
+        rel="noreferrer"
+        class="border border-line px-3 py-1.5 text-sm font-medium hover:bg-pastel-mint-bg hover:text-pastel-mint-fg"
+      >
+        View on GitHub ↗
+      </a>
+      {project.data.demo && (
+        <a
+          href={project.data.demo}
+          target="_blank"
+          rel="noreferrer"
+          class="border border-line px-3 py-1.5 text-sm font-medium hover:bg-pastel-blue-bg hover:text-pastel-blue-fg"
+        >
+          Live Demo ↗
+        </a>
+      )}
+    </div>
+
+    {project.data.stack.length > 0 && (
+      <ul aria-label="Technology stack" class="flex flex-wrap gap-2">
+        {project.data.stack.map((technology) => (
+          <li class="bg-pastel-mint-bg px-2 py-0.5 font-mono text-xs text-pastel-mint-fg">
+            {technology}
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <div class="prose-ml">
+      <Content />
+    </div>
+  </article>
+</Layout>

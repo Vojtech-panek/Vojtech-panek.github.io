@@ -1,0 +1,20 @@
+---
+title: "Mini-GPT"
+summary: "A compact, from-scratch GPT implementation for understanding decoder-only language models."
+year: "2025"
+repo: "https://github.com/Vojtech-panek/mini-gpt"
+stack:
+  - Python
+  - PyTorch
+  - NumPy
+---
+
+## Overview
+
+Mini-GPT is a small decoder-only Transformer trained on a character-level corpus. The goal is to make the complete training and inference loop easy to inspect rather than to maximize benchmark performance.
+
+## Implementation
+
+The model includes token and position embeddings, causal self-attention, feed-forward blocks, residual connections, and layer normalization. A triangular attention mask prevents each token from attending to future positions.
+
+Training uses next-token prediction with cross-entropy loss. Keeping the implementation compact makes it straightforward to experiment with context length, model width, and attention head count.

@@ -1,0 +1,74 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'ML engineering projects and AI concept notes.' } = Astro.props;
+const pathname = Astro.url.pathname;
+
+const isProjects = pathname.startsWith('/projects');
+const isArticles = pathname.startsWith('/articles');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={title} description={description} />
+  </head>
+  <body>
+    <div class="mx-auto max-w-[680px] px-6 min-h-screen flex flex-col">
+      <header class="flex flex-wrap items-center justify-between gap-4 border-b border-line py-7">
+        <a href="/" class="font-bold tracking-tight text-lg text-ink hover:opacity-75 transition-opacity">
+          Vojta Panek
+        </a>
+
+        <nav aria-label="Main navigation" class="flex flex-wrap items-center gap-2">
+          <a
+            href="/projects"
+            class:list={[
+              'border px-3.5 py-1.5 text-sm font-medium transition-colors',
+              isProjects
+                ? 'border-pastel-mint-fg/20 bg-pastel-mint-bg text-pastel-mint-fg'
+                : 'border-line bg-white text-ink hover:bg-pastel-mint-bg hover:text-pastel-mint-fg',
+            ]}
+            aria-current={isProjects ? 'page' : undefined}
+          >
+            Projects
+          </a>
+          <a
+            href="/articles"
+            class:list={[
+              'border px-3.5 py-1.5 text-sm font-medium transition-colors',
+              isArticles
+                ? 'border-pastel-blue-fg/20 bg-pastel-blue-bg text-pastel-blue-fg'
+                : 'border-line bg-white text-ink hover:bg-pastel-blue-bg hover:text-pastel-blue-fg',
+            ]}
+            aria-current={isArticles ? 'page' : undefined}
+          >
+            Articles
+          </a>
+          <a
+            href="https://github.com/Vojtech-panek"
+            target="_blank"
+            rel="noreferrer"
+            class="px-2.5 py-1.5 text-sm font-mono text-muted hover:text-ink transition-colors"
+          >
+            GitHub ↗
+          </a>
+        </nav>
+      </header>
+
+      <main class="flex-1 py-12">
+        <slot />
+      </main>
+
+      <footer class="flex justify-between border-t border-line py-7 font-mono text-xs text-muted">
+        <span>© {new Date().getFullYear()} Vojta Panek</span>
+        <span>Built with Astro</span>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+const articles = (await getCollection('articles')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const topicLabels = {
+  fundamentals: 'Fundamentals',
+  math: 'Math',
+  'deep-learning': 'Deep Learning',
+  llm: 'LLM',
+} as const;
+const topicStyles = {
+  fundamentals: 'bg-pastel-blue-bg text-pastel-blue-fg',
+  math: 'bg-pastel-peach-bg text-pastel-peach-fg',
+  'deep-learning': 'bg-pastel-lavender-bg text-pastel-lavender-fg',
+  llm: 'bg-pastel-butter-bg text-pastel-butter-fg',
+} as const;
+---
+
+<Layout title="Articles — Vojta Panek" description="First-principles notes on machine learning and AI.">
+  <div class="space-y-8">
+    <header class="space-y-2">
+      <p class="font-mono text-xs uppercase tracking-wider text-muted">Articles</p>
+      <h1 class="text-3xl font-bold tracking-tight">Notes on ML & AI</h1>
+    </header>
+
+    <ul class="divide-y divide-line border-y border-line">
+      {
+        articles.map((article) => (
+          <li class="py-5">
+            <div class="flex flex-wrap items-center gap-2">
+              <a href={`/articles/${article.id}/`} class="font-semibold hover:underline">
+                {article.data.title}
+              </a>
+              {article.data.topic && (
+                <span
+                  class:list={[
+                    'px-2 py-0.5 font-mono text-xs',
+                    topicStyles[article.data.topic],
+                  ]}
+                >
+                  {topicLabels[article.data.topic]}
+                </span>
+              )}
+            </div>
+            <p class="mt-1 text-sm text-muted">{article.data.description}</p>
+            <time datetime={article.data.pubDate.toISOString()} class="mt-2 block font-mono text-xs text-muted">
+              {article.data.pubDate.toISOString().slice(0, 10)}
+            </time>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Layout>
