@@ -1,23 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import { getArticleFolder, getArticleFolders, getFolderMetadata } from '../../lib/articles';
 
-const articles = (await getCollection('articles')).sort(
+const articles = await getCollection('articles');
+const folders = getArticleFolders(articles);
+const latestArticles = [...articles].sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
-
-const topicLabels = {
-  fundamentals: 'Fundamentals',
-  math: 'Math',
-  'deep-learning': 'Deep Learning',
-  llm: 'LLM',
-} as const;
-const topicStyles = {
-  fundamentals: 'bg-pastel-blue-bg text-pastel-blue-fg',
-  math: 'bg-pastel-peach-bg text-pastel-peach-fg',
-  'deep-learning': 'bg-pastel-lavender-bg text-pastel-lavender-fg',
-  llm: 'bg-pastel-butter-bg text-pastel-butter-fg',
-} as const;
+).slice(0, 5);
 ---
 
 <Layout title="Articles — Vojta Panek" description="First-principles notes on machine learning and AI.">
@@ -27,22 +17,64 @@ const topicStyles = {
       <h1 class="text-3xl font-bold tracking-tight">Notes on ML & AI</h1>
     </header>
 
-    <ul class="divide-y divide-line border-y border-line">
-      {
-        articles.map((article) => (
-          <li class="py-5">
-            <div class="flex flex-wrap items-center gap-2">
-              <a href={`/articles/${article.id}/`} class="font-semibold hover:underline">
-                {article.data.title}
+    <section class="space-y-4">
+      <h2 class="border-b border-line pb-2 font-mono text-xs uppercase tracking-wider text-muted">
+        Topics / Folders
+      </h2>
+      <ul class="divide-y divide-line border-y border-line">
+        {
+          folders.map((folder) => (
+            <li class="py-4 first:pt-0 last:pb-0">
+              <a href={`/articles/${folder.slug}/`} class="group block">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class:list={['px-2 py-0.5 font-mono text-xs', folder.badgeClass]}>
+                    {folder.label}
+                  </span>
+                  <span class="font-mono text-xs text-muted">
+                    {folder.articles.length} {folder.articles.length === 1 ? 'article' : 'articles'}
+                  </span>
+                </div>
+                <p class="mt-1 text-sm text-muted group-hover:text-ink">{folder.description}</p>
               </a>
-              {article.data.topic && (
-                <span
-                  class:list={[
-                    'px-2 py-0.5 font-mono text-xs',
-                    topicStyles[article.data.topic],
-                  ]}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="border-b border-line pb-2 font-mono text-xs uppercase tracking-wider text-muted">
+        Latest Articles
+      </h2>
+      <ul class="divide-y divide-line">
+      {
+        latestArticles.map((article) => {
+          const folderSlug = getArticleFolder(article);
+          const folder = getFolderMetadata(folderSlug);
+          return (
+            <li class="flex flex-col gap-1 py-3 first:pt-0 sm:flex-row sm:items-baseline sm:gap-4">
+              <time datetime={article.data.pubDate.toISOString()} class="shrink-0 font-mono text-xs text-muted">
+                {article.data.pubDate.toISOString().slice(0, 10)}
+              </time>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <a href={`/articles/${article.id}/`} class="font-medium hover:underline">
+                  {article.data.title}
+                </a>
+                <a
+                  href={`/articles/${folderSlug}/`}
+                  class:list={['px-2 py-0.5 font-mono text-xs', folder.badgeClass]}
                 >
-                  {topicLabels[article.data.topic]}
+                  {folder.label}
+                </a>
+              </div>
+            </li>
+          );
+        })
+      }
+      </ul>
+    </section>
+  </div>
+</Layout>
                 </span>
               )}
             </div>

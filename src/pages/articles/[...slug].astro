@@ -1,17 +1,32 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import {
+  getArticleFolder,
+  getArticleFolders,
+  getFolderMetadata,
+  sortArticles,
+} from '../../lib/articles';
 
 export async function getStaticPaths() {
   const articles = await getCollection('articles');
-  return articles.map((article) => ({
-    params: { slug: article.id },
-    props: { article },
-  }));
+  const folders = getArticleFolders(articles);
+
+  return [
+    ...folders.map((folder) => ({
+      params: { slug: folder.slug },
+      props: { kind: 'folder' as const, folder: folder.slug, articles: folder.articles },
+    })),
+    ...articles.map((article) => ({
+      params: { slug: article.id },
+      props: { kind: 'article' as const, article, folder: getArticleFolder(article) },
+    })),
+  ];
 }
 
-const { article } = Astro.props;
-const { Content } = await render(article);
+const props = Astro.props;
+const pageFolder = getFolderMetadata(props.folder);
+const Content = props.kind === 'article' ? (await render(props.article)).Content : undefined;
 const topicLabels = {
   fundamentals: 'Fundamentals',
   math: 'Math',
@@ -26,27 +41,78 @@ const topicStyles = {
 } as const;
 ---
 
-<Layout title={`${article.data.title} — Vojta Panek`} description={article.data.description}>
-  <article class="space-y-7">
-    <a href="/articles/" class="font-mono text-xs text-muted hover:text-ink">← All articles</a>
-
-    <header class="space-y-3">
-      <div class="flex flex-wrap items-center gap-3">
-        <time datetime={article.data.pubDate.toISOString()} class="font-mono text-xs text-muted">
-          {article.data.pubDate.toISOString().slice(0, 10)}
-        </time>
-        {article.data.topic && (
-          <span class:list={['px-2 py-0.5 font-mono text-xs', topicStyles[article.data.topic]]}>
-            {topicLabels[article.data.topic]}
+{
+  props.kind === 'folder' ? (
+    <Layout
+      title={`${pageFolder.label} — Articles — Vojta Panek`}
+      description={pageFolder.description}
+    >
+      <section class="space-y-7">
+        <a href="/articles/" class="font-mono text-xs text-muted hover:text-ink">← All articles</a>
+        <header class="space-y-2">
+          <span class:list={['inline-block px-2 py-0.5 font-mono text-xs', pageFolder.badgeClass]}>
+            {pageFolder.label}
           </span>
-        )}
-      </div>
-      <h1 class="text-3xl font-bold tracking-tight">{article.data.title}</h1>
-      <p class="text-muted">{article.data.description}</p>
-    </header>
+          <h1 class="text-3xl font-bold tracking-tight">{pageFolder.label}</h1>
+          <p class="text-muted">{pageFolder.description}</p>
+        </header>
 
-    <div class="prose-ml">
-      <Content />
-    </div>
-  </article>
-</Layout>
+        <ul class="divide-y divide-line border-y border-line">
+          {sortArticles(props.articles).map((article) => (
+            <li class="py-4 first:pt-0 last:pb-0">
+              <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <time datetime={article.data.pubDate.toISOString()} class="font-mono text-xs text-muted">
+                  {article.data.order !== undefined
+                    ? `#${article.data.order}`
+                    : article.data.pubDate.toISOString().slice(0, 10)}
+                </time>
+                <a href={`/articles/${article.id}/`} class="font-semibold hover:underline">
+                  {article.data.title}
+                </a>
+              </div>
+              <p class="mt-1 text-sm text-muted">{article.data.description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </Layout>
+  ) : (
+    <Layout title={`${props.article.data.title} — Vojta Panek`} description={props.article.data.description}>
+      <article class="space-y-7">
+        <a href={`/articles/${props.folder}/`} class="font-mono text-xs text-muted hover:text-ink">
+          ← {pageFolder.label}
+        </a>
+
+        <header class="space-y-3">
+          <p class="font-mono text-xs text-muted">
+            <a href="/articles/" class="hover:text-ink">Articles</a>
+            <span class="px-1">/</span>
+            <a href={`/articles/${props.folder}/`} class="hover:text-ink">{pageFolder.label}</a>
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <time datetime={props.article.data.pubDate.toISOString()} class="font-mono text-xs text-muted">
+              {props.article.data.pubDate.toISOString().slice(0, 10)}
+            </time>
+            <a
+              href={`/articles/${props.folder}/`}
+              class:list={['px-2 py-0.5 font-mono text-xs', pageFolder.badgeClass]}
+            >
+              {pageFolder.label}
+            </a>
+            {props.article.data.topic && (
+              <span class:list={['px-2 py-0.5 font-mono text-xs', topicStyles[props.article.data.topic]]}>
+                {topicLabels[props.article.data.topic]}
+              </span>
+            )}
+          </div>
+          <h1 class="text-3xl font-bold tracking-tight">{props.article.data.title}</h1>
+          <p class="text-muted">{props.article.data.description}</p>
+        </header>
+
+        <div class="prose-ml">
+          {Content && <Content />}
+        </div>
+      </article>
+    </Layout>
+  )
+}

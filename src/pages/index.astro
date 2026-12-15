@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import { getArticleFolder, getFolderMetadata } from '../lib/articles';
 
 const projects = (await getCollection('projects')).sort((a, b) =>
   b.data.year.localeCompare(a.data.year)
@@ -61,16 +62,28 @@ const articles = (await getCollection('articles')).sort(
 
       <ul class="divide-y divide-line">
         {
-          articles.slice(0, 5).map((a) => (
-            <li class="flex flex-col gap-1 py-3 first:pt-0 sm:flex-row sm:items-baseline sm:gap-4">
-              <time datetime={a.data.pubDate.toISOString()} class="shrink-0 font-mono text-xs text-muted">
-                {a.data.pubDate.toISOString().slice(0, 10)}
-              </time>
-              <a href={`/articles/${a.id}/`} class="font-medium hover:underline">
-                {a.data.title}
-              </a>
-            </li>
-          ))
+          articles.slice(0, 5).map((a) => {
+            const folderSlug = getArticleFolder(a);
+            const folder = getFolderMetadata(folderSlug);
+            return (
+              <li class="flex flex-col gap-1 py-3 first:pt-0 sm:flex-row sm:items-baseline sm:gap-4">
+                <time datetime={a.data.pubDate.toISOString()} class="shrink-0 font-mono text-xs text-muted">
+                  {a.data.pubDate.toISOString().slice(0, 10)}
+                </time>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <a href={`/articles/${a.id}/`} class="font-medium hover:underline">
+                    {a.data.title}
+                  </a>
+                  <a
+                    href={`/articles/${folderSlug}/`}
+                    class:list={['px-2 py-0.5 font-mono text-xs', folder.badgeClass]}
+                  >
+                    {folder.label}
+                  </a>
+                </div>
+              </li>
+            );
+          })
         }
       </ul>
     </section>
