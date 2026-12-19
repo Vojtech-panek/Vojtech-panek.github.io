@@ -1,11 +1,74 @@
 ---
-title: "Article title"
-description: "A short description."
-pubDate: 2026-12-16
-topic: fundamentals
-order: 1
+title: "AI & Machine Learning: Fundamentals, Modern LLMs and the Problems We Still Haven't Solved"
+description: "An overview of AI fundamentals, a short history, modern LLMs and agents, how we evaluate them, and the biggest open problems, including regulation under the EU AI Act."
+pubDate: 2026-12-19
+tags: ["AI", "Machine Learning", "LLM", "EU AI Act"]
+draft: false
 ---
 
-## First section
+## 1. What Do We Mean by "AI"?
 
-Write the article here.
+Before talking about algorithms, it helps to ask what intelligence actually is and how we categorize AI systems:
+
+- **Narrow AI vs. general AI (AGI):** Narrow AI excels at specific tasks such as playing chess or recognizing images. AGI would match human cognitive flexibility across domains, and nobody has convincingly built it yet.
+- **The Turing Test:** An operational test of whether a machine's behavior is indistinguishable from a human's. Modern chatbots pass casual versions of it, which says more about the test's limits than about their "understanding".
+- **The Chinese Room Argument:** A classic philosophical objection asking whether manipulating symbols (syntax) is the same as understanding them (semantics). The debate is more relevant than ever in the age of LLMs.
+
+## 2. Paradigms of Machine Learning
+
+Machine learning replaces hand-written rules with patterns learned from data. The main approaches are:
+
+- **Supervised learning:** Training on labeled input-output pairs, for classification and regression.
+- **Unsupervised learning:** Finding hidden structure or clusters in unlabeled data.
+- **Self-supervised learning:** Generating the training signal from the data itself, for example predicting the next token in a sentence. This underpins today's foundation models.
+- **Reinforcement learning (RL):** Training an agent to make sequences of decisions by rewarding desired behavior in an environment.
+
+## 3. A Brief History: Hype and Winters
+
+AI has gone through repeated cycles of enthusiasm and disappointment:
+
+- **1956 – Dartmouth workshop:** Generally considered the birth of AI as an academic field.
+- **1970s–1980s – Expert systems:** Rule-based programs mimicking human specialists. Brittle and expensive to maintain, they contributed to the "AI winters".
+- **The deep learning boom:** Big data and GPUs enabled breakthroughs like AlexNet in computer vision and AlphaGo in reinforcement learning, and later the transformer-based models behind today's LLMs.
+
+## 4. LLMs, RAG and Agents
+
+Modern AI is centered on foundation models and the systems built around them:
+
+- **LLM training:** Models first learn language representations from huge text corpora, then are aligned with human instructions and preferences.
+- **Retrieval-Augmented Generation (RAG):** Grounding answers in external, up-to-date knowledge to reduce hallucinations.
+- **Tool use and agents:** Letting models call APIs, run code and act in environments, so they do tasks instead of only answering questions.
+- **Reasoning models and VLA:** Models that spend extra compute "thinking" at inference time, and Vision-Language-Action models that connect perception and language to robot control.
+
+## 5. How Do We Measure Progress?
+
+Evaluating AI is surprisingly hard:
+
+- **Exact and fuzzy matching:** Comparing outputs to reference answers. Simple and reproducible, but poor for open-ended text.
+- **LLM-as-a-judge:** Using a strong model to grade other models. Scalable, but it inherits the judge's biases.
+- **ARC-AGI:** A benchmark built to test abstract reasoning and generalization rather than memorization.
+
+## 6. Current Problems in AI
+
+Despite rapid progress, several problems remain open:
+
+- **Hallucinations and reliability:** LLMs can state false things fluently and confidently. RAG and verification help, but don't eliminate the problem. Reliability matters even more for agents that take real actions.
+- **Evaluation and benchmark saturation:** Popular benchmarks get saturated quickly, and training data can leak test sets (contamination). A high score doesn't always mean real-world competence.
+- **Bias and fairness:** Models reflect biases in their training data, which can lead to discriminatory outcomes in areas like hiring or credit.
+- **Safety and alignment:** Making sure powerful systems do what people actually intend, resist misuse, and behave predictably in new situations.
+- **Interpretability:** We can build these models far better than we can explain why they produce a given output.
+- **Energy and compute costs:** Training and serving large models is expensive and energy-hungry, and it concentrates power among a few well-funded organizations.
+- **Data, copyright and privacy:** Open questions remain about training on copyrighted or personal data and about who owns generated content.
+- **Misinformation and deepfakes:** Cheap, realistic synthetic text, images and video make trust and authenticity harder to maintain.
+- **Generalization:** Models can be superhuman on narrow tasks yet fail at simple problems requiring novel reasoning, which is exactly what benchmarks like ARC-AGI probe.
+
+## 7. Regulation: The EU AI Act
+
+The EU AI Act takes a risk-based approach:
+
+- **Prohibited practices:** Applications considered an unacceptable risk to fundamental rights are banned.
+- **High-risk systems:** Systems in areas like healthcare, critical infrastructure or hiring face strict requirements for transparency, documentation and human oversight.
+- **Provider obligations:** Providers must meet compliance rules aimed at trustworthy AI deployment in Europe.
+
+Implementation timelines and details are still evolving, so check official EU sources if you need current specifics.
+
