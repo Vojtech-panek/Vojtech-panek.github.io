@@ -20,7 +20,7 @@ const articles = defineCollection({
     title: z.string(),
     description: z.string(),
     pubDate: z.coerce.date(),
-    topic: z.enum(['fundamentals', 'math', 'deep-learning', 'llm']).optional(),
+    topic: z.enum(['machine-learning', 'math', 'deep-learning', 'llm']).optional(),
     order: z.number().optional(),
   }),
 });
