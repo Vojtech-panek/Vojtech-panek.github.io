@@ -17,11 +17,7 @@ interface FolderMetadata {
 }
 
 const knownFolders: Record<string, FolderMetadata> = {
-  sui: {
-    label: 'SUI — Artificial Intelligence',
-    description: 'University lecture notes and exam prep.',
-    badgeClass: 'bg-pastel-blue-bg text-pastel-blue-fg',
-  },
+ 
   llm: {
     label: 'LLMs & Transformers',
     description: 'Attention, architectures, inference, and training.',
@@ -37,7 +33,7 @@ const knownFolders: Record<string, FolderMetadata> = {
     description: 'Probability, linear algebra, and calculus for ML.',
     badgeClass: 'bg-pastel-peach-bg text-pastel-peach-fg',
   },
-  fundamentals: {
+  'machine-learning': {
     label: 'ML Fundamentals',
     description: 'Classical machine learning algorithms and theory.',
     badgeClass: 'bg-pastel-mint-bg text-pastel-mint-fg',
